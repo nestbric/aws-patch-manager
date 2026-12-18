@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestión de parches en AWS · Néstor Briceño Estepa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F5F9; --card:#FFFFFF; --ink:#16203A; --muted:#4B5673;
+  --line:#CBD3E3; --accent:#0B7A6B; --accent-ink:#FFFFFF;
+  --head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1424; --card:#161E33; --ink:#E8ECF7; --muted:#A3AECB;
+    --line:#2C3756; --accent:#3FC9B3; --accent-ink:#06201C;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.65}
+a{color:var(--accent)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.5rem}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.75rem;font-weight:700;margin-bottom:1.5rem}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0 0 1rem;max-width:42rem}
+section{padding:3.5rem 0;border-top:1px solid var(--line)}
+
+/* Hero */
+header.hero{padding:4rem 0 3.5rem}
+.hero-grid{display:flex;align-items:center;gap:2.5rem}
+.hero-grid .txt{flex:1}
+.avatar{width:11rem;height:11rem;border-radius:50%;object-fit:cover;border:4px solid var(--card);box-shadow:0 0 0 2px var(--line);flex:none}
+.hero .lead{font-size:1.25rem;color:var(--muted);margin:1.25rem 0 2rem;max-width:36rem}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.btn{display:inline-block;padding:.7rem 1.25rem;border-radius:.5rem;font-weight:600;text-decoration:none;border:2px solid var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{color:var(--accent);background:transparent}
+
+/* Trayectoria */
+.path{list-style:none;margin:0;padding:0;display:grid;gap:1.5rem;grid-template-columns:repeat(4,1fr);position:relative}
+.path::before{content:"";position:absolute;left:0;right:0;top:.55rem;height:2px;background:var(--line)}
+.path li{position:relative;padding-top:2rem}
+.path li::before{content:"";position:absolute;top:0;left:0;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--paper);border:3px solid var(--accent)}
+.path li.next::before{background:var(--accent)}
+.path p{font-size:.97rem;color:var(--muted);margin:.35rem 0 0}
+.when{font-size:.9rem;color:var(--accent);font-weight:600}
+
+/* Proyectos y formación */
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1.5rem}
+.card p{color:var(--muted);font-size:.98rem}
+.tag{display:inline-block;font-size:.85rem;font-weight:600;padding:.15rem .6rem;border:1px solid var(--line);border-radius:2rem;color:var(--muted);margin-bottom:.75rem}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.5rem;margin-bottom:1rem}
+ul.plain{margin:0;padding-left:1.2rem}
+ul.plain li{margin-bottom:.4rem}
+
+footer{padding:2.5rem 0 3.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+
+@media (max-width:760px){
+  header.hero{padding:2.5rem 0 2.5rem}
+  .hero-grid{flex-direction:column-reverse;align-items:flex-start;gap:1.5rem}
+  .avatar{width:8rem;height:8rem}
+  .path{grid-template-columns:1fr;gap:1.75rem;padding-left:2rem}
+  .path::before{left:.5rem;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .path li{padding-top:0}
+  .path li::before{left:-2rem;top:.3rem}
+}
+</style>
+<style>main{padding-top:2.5rem;padding-bottom:3rem}h1{font-size:2.2rem;margin-bottom:1rem}h2{margin-top:2.5rem}h3{margin:1.5rem 0 .5rem}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}td,th{border:1px solid var(--line);padding:.5rem .75rem;text-align:left}.diag{text-align:center;font-size:.95rem}.box{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.6rem 1rem}.vpc{border:2px solid var(--accent);border-radius:.75rem;padding:1rem}.vpc .grid{margin-top:1rem;grid-template-columns:1fr 1fr}</style>
+<style>.flow{display:grid;gap:.5rem}</style>
+</head>
+<body>
+<main class="wrap">
+<p><a href="https://nestbric.github.io/github.com-new/">← Volver al portfolio</a></p>
+<h1>Gestión de parches con AWS Systems Manager</h1>
+<p>Laboratorio guiado realizado durante mi formación en <strong>AWS re/Start</strong>. La documentación está redactada con mis palabras y se apoya en capturas de mi propia práctica.</p>
+<p><strong>Objetivo:</strong> actualizar seis instancias EC2 (tres Linux y tres Windows) y comprobar que todas cumplen la política de parches.</p>
+<p><strong>Servicios:</strong> AWS Systems Manager (Patch Manager, State Manager, Fleet Manager) y Amazon EC2. <strong>Región:</strong> Oregón (us-west-2).</p>
+<h2>Flujo de trabajo</h2>
+<div class="flow"><div class="box">Linux-1, 2 y 3 (LinuxProd) → línea base predeterminada → Patch now</div><div class="box">Windows-1, 2 y 3 (WindowsProd) → WindowsServerSecurityUpdates → Patch now</div><div class="box">Las 6 instancias → informe de cumplimiento</div></div>
+<h2>Pasos</h2>
+<h3>1. Revisar las instancias</h3>
+<p>Seis instancias <code>t2.micro</code> en ejecución, preparadas por el laboratorio y gestionables desde Systems Manager.</p>
+<a href="01-instancias.png"><img class="shot" src="01-instancias.png" alt="Las seis instancias en ejecución"></a>
+<h3>2. Parchear Linux con la línea base predeterminada</h3>
+<p>Con <strong>Patch now</strong> (analizar e instalar, reiniciando si hace falta), seleccionando las instancias por la etiqueta <code>Patch Group = LinuxProd</code> y la línea base predeterminada de Amazon Linux 2.</p>
+<h3>3. Crear una línea base para Windows</h3>
+<p><code>WindowsServerSecurityUpdates</code>, para actualizaciones de seguridad de Windows Server 2019.</p>
+<div class="scroll"><table><tr><th>Severidad</th><th>Clasificación</th><th>Aprobación automática</th><th>Nivel de cumplimiento</th></tr><tr><td>Critical</td><td>SecurityUpdates</td><td>A los 3 días</td><td>Critical</td></tr><tr><td>Important</td><td>SecurityUpdates</td><td>A los 3 días</td><td>High</td></tr></table></div>
+<a href="02-baseline.png"><img class="shot" src="02-baseline.png" alt="Reglas de la línea base"></a>
+<h3>4. Asociar el grupo de parches</h3>
+<p>La línea base queda vinculada al grupo <code>WindowsProd</code>, y las tres instancias Windows reciben la etiqueta <code>Patch Group = WindowsProd</code>.</p>
+<a href="03-patch-group.png"><img class="shot" src="03-patch-group.png" alt="Grupo de parches asociado"></a>
+<h3>5. Parchear Windows</h3>
+<p>Nuevo <strong>Patch now</strong> sobre <code>WindowsProd</code>. La asociación ejecutó el documento <code>AWS-RunPatchBaseline</code> y terminó correctamente en las 3 instancias.</p>
+<a href="04-ejecucion.png"><img class="shot" src="04-ejecucion.png" alt="Ejecución correcta en State Manager"></a>
+<h2>Resultados</h2>
+<p>Las 6 instancias quedaron en estado <strong>Compliant</strong>, sin parches pendientes ni fallidos.</p>
+<a href="05-cumplimiento.png"><img class="shot" src="05-cumplimiento.png" alt="Detalle de cumplimiento por instancia"></a>
+<a href="06-panel.png"><img class="shot" src="06-panel.png" alt="Resumen de cumplimiento"></a>
+<p>En <code>Windows-1</code> constan 27 actualizaciones instaladas, 0 con errores y 0 pendientes.</p>
+<a href="07-parches.png"><img class="shot" src="07-parches.png" alt="Parches instalados en Windows-1"></a>
+<h2>Qué aprendí</h2>
+<ul class="plain"><li>Una línea base define qué parches se aprueban y cuándo; el grupo de parches decide a qué máquinas se aplica.</li><li>Las etiquetas permiten actuar sobre varias instancias a la vez, sin elegirlas una a una.</li><li>Lanzar el parcheo no basta: hay que comprobar el cumplimiento después.</li></ul>
+<h2>Mejoras posibles</h2>
+<ul class="plain"><li>Programar el parcheo en una ventana de mantenimiento en lugar de lanzarlo a mano.</li><li>Probar los parches en un grupo de pruebas antes de pasar a producción.</li><li>Configurar avisos cuando una instancia deje de cumplir.</li></ul>
+</main>
+</body>
+</html>
