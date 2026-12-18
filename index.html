@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gestión de parches en AWS · Néstor Briceño Estepa</title>
+<title>Néstor Briceño Estepa · Junior Cloud · AWS re/Start</title>
+<meta name="description" content="Junior Cloud en formación con AWS re/Start. Soporte y operaciones cloud. Español, francés e inglés. Valencia, España.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -74,44 +75,148 @@ footer{padding:2.5rem 0 3.5rem;border-top:1px solid var(--line);color:var(--mute
   .path li::before{left:-2rem;top:.3rem}
 }
 </style>
-<style>main{padding-top:2.5rem;padding-bottom:3rem}h1{font-size:2.2rem;margin-bottom:1rem}h2{margin-top:2.5rem}h3{margin:1.5rem 0 .5rem}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}td,th{border:1px solid var(--line);padding:.5rem .75rem;text-align:left}.diag{text-align:center;font-size:.95rem}.box{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.6rem 1rem}.vpc{border:2px solid var(--accent);border-radius:.75rem;padding:1rem}.vpc .grid{margin-top:1rem;grid-template-columns:1fr 1fr}</style>
-<style>.flow{display:grid;gap:.5rem}</style>
 </head>
 <body>
-<main class="wrap">
-<p><a href="https://nestbric.github.io/github.com-new/">← Volver al portfolio</a></p>
-<h1>Gestión de parches con AWS Systems Manager</h1>
-<p>Laboratorio guiado realizado durante mi formación en <strong>AWS re/Start</strong>. La documentación está redactada con mis palabras y se apoya en capturas de mi propia práctica.</p>
-<p><strong>Objetivo:</strong> actualizar seis instancias EC2 (tres Linux y tres Windows) y comprobar que todas cumplen la política de parches.</p>
-<p><strong>Servicios:</strong> AWS Systems Manager (Patch Manager, State Manager, Fleet Manager) y Amazon EC2. <strong>Región:</strong> Oregón (us-west-2).</p>
-<h2>Flujo de trabajo</h2>
-<div class="flow"><div class="box">Linux-1, 2 y 3 (LinuxProd) → línea base predeterminada → Patch now</div><div class="box">Windows-1, 2 y 3 (WindowsProd) → WindowsServerSecurityUpdates → Patch now</div><div class="box">Las 6 instancias → informe de cumplimiento</div></div>
-<h2>Pasos</h2>
-<h3>1. Revisar las instancias</h3>
-<p>Seis instancias <code>t2.micro</code> en ejecución, preparadas por el laboratorio y gestionables desde Systems Manager.</p>
-<a href="01-instancias.png"><img class="shot" src="01-instancias.png" alt="Las seis instancias en ejecución"></a>
-<h3>2. Parchear Linux con la línea base predeterminada</h3>
-<p>Con <strong>Patch now</strong> (analizar e instalar, reiniciando si hace falta), seleccionando las instancias por la etiqueta <code>Patch Group = LinuxProd</code> y la línea base predeterminada de Amazon Linux 2.</p>
-<h3>3. Crear una línea base para Windows</h3>
-<p><code>WindowsServerSecurityUpdates</code>, para actualizaciones de seguridad de Windows Server 2019.</p>
-<div class="scroll"><table><tr><th>Severidad</th><th>Clasificación</th><th>Aprobación automática</th><th>Nivel de cumplimiento</th></tr><tr><td>Critical</td><td>SecurityUpdates</td><td>A los 3 días</td><td>Critical</td></tr><tr><td>Important</td><td>SecurityUpdates</td><td>A los 3 días</td><td>High</td></tr></table></div>
-<a href="02-baseline.png"><img class="shot" src="02-baseline.png" alt="Reglas de la línea base"></a>
-<h3>4. Asociar el grupo de parches</h3>
-<p>La línea base queda vinculada al grupo <code>WindowsProd</code>, y las tres instancias Windows reciben la etiqueta <code>Patch Group = WindowsProd</code>.</p>
-<a href="03-patch-group.png"><img class="shot" src="03-patch-group.png" alt="Grupo de parches asociado"></a>
-<h3>5. Parchear Windows</h3>
-<p>Nuevo <strong>Patch now</strong> sobre <code>WindowsProd</code>. La asociación ejecutó el documento <code>AWS-RunPatchBaseline</code> y terminó correctamente en las 3 instancias.</p>
-<a href="04-ejecucion.png"><img class="shot" src="04-ejecucion.png" alt="Ejecución correcta en State Manager"></a>
-<h2>Resultados</h2>
-<p>Las 6 instancias quedaron en estado <strong>Compliant</strong>, sin parches pendientes ni fallidos.</p>
-<a href="05-cumplimiento.png"><img class="shot" src="05-cumplimiento.png" alt="Detalle de cumplimiento por instancia"></a>
-<a href="06-panel.png"><img class="shot" src="06-panel.png" alt="Resumen de cumplimiento"></a>
-<p>En <code>Windows-1</code> constan 27 actualizaciones instaladas, 0 con errores y 0 pendientes.</p>
-<a href="07-parches.png"><img class="shot" src="07-parches.png" alt="Parches instalados en Windows-1"></a>
-<h2>Qué aprendí</h2>
-<ul class="plain"><li>Una línea base define qué parches se aprueban y cuándo; el grupo de parches decide a qué máquinas se aplica.</li><li>Las etiquetas permiten actuar sobre varias instancias a la vez, sin elegirlas una a una.</li><li>Lanzar el parcheo no basta: hay que comprobar el cumplimiento después.</li></ul>
-<h2>Mejoras posibles</h2>
-<ul class="plain"><li>Programar el parcheo en una ventana de mantenimiento en lugar de lanzarlo a mano.</li><li>Probar los parches en un grupo de pruebas antes de pasar a producción.</li><li>Configurar avisos cuando una instancia deje de cumplir.</li></ul>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+    <div class="txt">
+    <h1>Néstor Briceño Estepa</h1>
+    <p class="lead">Junior Cloud en formación con AWS re/Start. Busco mi primer puesto en soporte y operaciones cloud: diagnostico con método, documento bien y explico lo técnico en español, francés e inglés.</p>
+    <div class="actions">
+      <a class="btn primary" href="#proyectos">Ver proyectos</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/nestbric/">LinkedIn</a>
+      <a class="btn ghost" href="https://github.com/nestbric">GitHub</a>
+      <a class="btn ghost" href="CV-Nestor-Briceno-Cloud.pdf" download>Descargar CV</a>
+    </div>
+    </div>
+    <img class="avatar" src="foto_perfil.jpg" alt="Retrato de Néstor Briceño Estepa" width="176" height="176">
+    </div>
+  </div>
+  </header>
+
+<main>
+<section id="sobre-mi">
+  <div class="wrap">
+    <h2>Sobre mí</h2>
+    <p>Estoy en AWS re/Start, un programa intensivo de formación en cloud, y busco mi primer puesto en soporte, operaciones o ingeniería cloud junior.</p>
+    <p>Mi punto de partida es poco habitual: un máster en Humanidades Digitales (Université Paris 8) centrado en el análisis de usos y el diseño de proyectos digitales, y 16 años de trabajo en educación en entorno bilingüe. En un equipo cloud eso se traduce en lo siguiente:</p>
+    <ul class="plain">
+      <li><strong>Resolución de problemas con método:</strong> entender qué pasa, aislar la causa y comprobar la solución.</li>
+      <li><strong>Documentación técnica clara:</strong> guías y pasos que otra persona puede seguir y repetir.</li>
+      <li><strong>Comunicación con usuarios y equipos</strong> en español, francés e inglés.</li>
+      <li><strong>Git y GitHub:</strong> proyectos versionados y publicados con GitHub Pages.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="trayectoria">
+  <div class="wrap">
+    <h2>Trayectoria</h2>
+    <ol class="path">
+      <li>
+        <h3>Máster en Humanidades Digitales</h3>
+        <p class="when">Université Paris 8 · 2023–2024</p>
+        <p>Análisis y diseño de entornos humanos y digitales. Mención Muy Bien.</p>
+      </li>
+      <li>
+        <h3>Investigación doctoral</h3>
+        <p class="when">En curso · Universidad de Valencia</p>
+        <p>Creación y resolución de problemas desde el enfoque de la modelización matemática, con maestros en formación.</p>
+      </li>
+      <li>
+        <h3>AWS re/Start</h3>
+        <p class="when">En curso · Fundación Altius</p>
+        <p>Formación en cloud: servicios de AWS, Linux, redes y seguridad.</p>
+      </li>
+      <li class="next">
+        <h3>Siguiente paso</h3>
+        <p>Primer puesto en soporte u operaciones cloud.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="proyectos">
+  <div class="wrap">
+    <h2>Proyectos</h2>
+    <div class="grid">
+      <article class="card">
+        <span class="tag">Web · GitHub Pages</span>
+        <h3>GeoYoga</h3>
+        <p>Sitio web publicado con GitHub Pages: diseño, contenidos y puesta en línea.</p>
+        <a href="https://nestbric.github.io/geoyoga">Ver sitio</a>
+      </article>
+      <article class="card">
+        <span class="tag">Web · GitHub Pages</span>
+        <h3>Este portfolio</h3>
+        <p>Página personal estática, alojada en GitHub y sin dependencias.</p>
+        <a href="https://github.com/nestbric/github.com-new">Ver código</a>
+      </article>
+      <article class="card">
+        <img class="shot" src="aws-vpc.png" alt="Mapa de recursos de la VPC: cuatro subredes, dos tablas de rutas, Internet Gateway y NAT Gateway" width="1203" height="285" loading="lazy">
+        <span class="tag">AWS · laboratorio guiado</span>
+        <h3>VPC con servidor web en EC2</h3>
+        <p>Red con subredes públicas y privadas, NAT Gateway, grupo de seguridad y un servidor web en EC2. Documentado con diagrama, pasos y capturas.</p>
+        <a href="https://nestbric.github.io/aws-vpc-servidor-web/">Ver ejemplo</a> · <a href="https://github.com/nestbric/aws-vpc-servidor-web">Ver repositorio</a>
+      </article>
+      <article class="card">
+        <img class="shot" src="aws-patch.png" alt="Informe de cumplimiento con las seis instancias en estado Compliant" loading="lazy">
+        <span class="tag">AWS · laboratorio guiado</span>
+        <h3>Gestión de parches con Systems Manager</h3>
+        <p>Parcheo de seis instancias Linux y Windows con Patch Manager, línea base propia y verificación de cumplimiento.</p>
+        <a href="https://nestbric.github.io/aws-patch-manager/">Ver ejemplo</a> · <a href="https://github.com/nestbric/aws-patch-manager">Ver repositorio</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="formacion">
+  <div class="wrap">
+    <h2>Formación y certificaciones</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>AWS re/Start</h3>
+        <p>En curso, con la Fundación Altius. Preparando la certificación AWS Certified Cloud Practitioner.</p>
+      </article>
+      <article class="card">
+        <h3>Máster en Humanidades Digitales</h3>
+        <p class="when">Université Paris 8 · 2023–2024 · 120 ECTS · Mención Muy Bien</p>
+        <p>Recorrido Análisis y Diseño de Entornos Humanos y Digitales: análisis de usos y tendencias digitales, diseño centrado en las personas y accesible, publicación web y defensa de proyectos.</p>
+      </article>
+      <article class="card">
+        <h3>Competencias técnicas</h3>
+        <ul class="plain">
+          <li><strong>Cloud AWS:</strong> servicios fundamentales en laboratorios prácticos</li>
+          <li><strong>Linux:</strong> línea de comandos, archivos, usuarios y permisos</li>
+          <li><strong>Redes y seguridad:</strong> fundamentos y control de accesos</li>
+          <li><strong>Python:</strong> scripting básico</li>
+          <li><strong>Git, GitHub y GitHub Pages</strong></li>
+          <li><strong>HTML y CSS</strong></li>
+          <li><strong>Microsoft Office</strong></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <h2>Contacto</h2>
+    <p>Disponible para puestos junior de soporte y operaciones cloud a partir de febrero.</p>
+    <div class="actions">
+      <a class="btn primary" href="mailto:nestbric@gmail.com">nestbric@gmail.com</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/nestbric/">LinkedIn</a>
+      <a class="btn ghost" href="CV-Nestor-Briceno-Cloud.pdf" download>Descargar CV</a>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>
+  <div class="wrap">Néstor Briceño Estepa · Valencia, España</div>
+</footer>
+
 </body>
 </html>
